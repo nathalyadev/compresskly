@@ -119,7 +119,7 @@ public sealed class CompressVideoHandler
         {
             logger.LogError(ex, "Erro ao comprimir vídeo {VideoId}", videoId);
 
-            var message = ex is CompressionException
+            var message = ex is CompressionException or ValidationException
                 ? ex.Message
                 : "Não foi possível comprimir o vídeo. Tente novamente.";
 

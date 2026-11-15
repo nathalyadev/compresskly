@@ -10,15 +10,18 @@ public sealed class UploadVideoHandler
 {
     private readonly IVideoRepository _repository;
     private readonly IVideoStorage _storage;
+    private readonly IMediaFileValidator _mediaValidator;
     private readonly IValidator<UploadVideoCommand> _validator;
 
     public UploadVideoHandler(
         IVideoRepository repository,
         IVideoStorage storage,
+        IMediaFileValidator mediaValidator,
         IValidator<UploadVideoCommand> validator)
     {
         _repository = repository;
         _storage = storage;
+        _mediaValidator = mediaValidator;
         _validator = validator;
     }
 
@@ -42,6 +45,18 @@ public sealed class UploadVideoHandler
         var video = Video.Create(command.FileName, safeFileName, command.Size);
 
         await _storage.SaveOriginalAsync(video.Id, safeFileName, command.Content, cancellationToken);
+
+        try
+        {
+            var savedPath = _storage.GetOriginalPath(video.Id, safeFileName);
+            _mediaValidator.ValidateMp4(savedPath);
+        }
+        catch
+        {
+            await _storage.DeleteOriginalAsync(video.Id, safeFileName);
+            throw;
+        }
+
         await _repository.AddAsync(video, cancellationToken);
         await _repository.SaveChangesAsync(cancellationToken);
 

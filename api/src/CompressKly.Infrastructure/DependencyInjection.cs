@@ -26,6 +26,9 @@ public static class DependencyInjection
 
         services.AddScoped<IVideoRepository, VideoRepository>();
         services.AddSingleton<IVideoStorage, LocalVideoStorage>();
+        services.AddSingleton<FfmpegLibraryLoader>();
+        services.AddSingleton<FfmpegMediaValidator>();
+        services.AddSingleton<IMediaFileValidator>(sp => sp.GetRequiredService<FfmpegMediaValidator>());
         services.AddSingleton<IVideoCompressor, FfmpegVideoCompressor>();
 
         return services;

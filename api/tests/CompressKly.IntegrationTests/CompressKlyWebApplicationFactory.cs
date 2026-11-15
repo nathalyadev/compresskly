@@ -1,3 +1,4 @@
+using CompressKly.Application.Interfaces;
 using CompressKly.Infrastructure.Data;
 using CompressKly.Infrastructure.Storage;
 using Microsoft.AspNetCore.Hosting;
@@ -29,6 +30,10 @@ public sealed class CompressKlyWebApplicationFactory : WebApplicationFactory<Pro
             {
                 options.RootPath = _storageRoot;
             });
+
+            // Testes de API usam payload fake; validação nativa FFmpeg fica coberta em cenários reais.
+            services.RemoveAll<IMediaFileValidator>();
+            services.AddSingleton<IMediaFileValidator, TestMediaFileValidator>();
         });
     }
 
@@ -51,6 +56,17 @@ public sealed class CompressKlyWebApplicationFactory : WebApplicationFactory<Pro
         catch
         {
             // ignore cleanup errors in tests
+        }
+    }
+
+    private sealed class TestMediaFileValidator : IMediaFileValidator
+    {
+        public void ValidateMp4(string inputPath)
+        {
+            if (!File.Exists(inputPath))
+            {
+                throw new FileNotFoundException("Arquivo de teste ausente.", inputPath);
+            }
         }
     }
 }

@@ -18,4 +18,18 @@
     <NoWarn>$(NoWarn);1591</NoWarn>
   </PropertyGroup>
 
+  <!-- Binários FFmpeg LGPL distribuídos com a aplicação -->
+  <ItemGroup>
+    <Content Include="..\..\native\ffmpeg\win-x64\**\*.*" Condition="Exists('..\..\native\ffmpeg\win-x64')">
+      <Link>ffmpeg\win-x64\%(RecursiveDir)%(Filename)%(Extension)</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </Content>
+    <Content Include="..\..\native\ffmpeg\VERSION.json" Condition="Exists('..\..\native\ffmpeg\VERSION.json')">
+      <Link>ffmpeg\VERSION.json</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </Content>
+  </ItemGroup>
+
 </Project>

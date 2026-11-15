@@ -8,6 +8,10 @@ obj/
 .vs/
 *.DotSettings.user
 
+## FFmpeg LGPL binaries (baixar com native/ffmpeg/download-ffmpeg.ps1)
+native/ffmpeg/win-x64/
+native/ffmpeg/tmp/
+
 ## Test / coverage
 TestResults/
 coverage/

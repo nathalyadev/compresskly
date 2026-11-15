@@ -1,0 +1,17 @@
+{
+  "ffmpegVersion": "n9.0.2-57-gd838f9f9ae",
+  "ffmpegBranch": "9.0",
+  "license": "LGPL",
+  "variant": "win64-lgpl-shared",
+  "autoGenPackage": "FFmpeg.AutoGen",
+  "autoGenVersion": "9.0.1.1",
+  "autoGenLicense": "MIT",
+  "source": "https://github.com/FFmpeg-Builds/FFmpeg-Builds",
+  "maintainer": "BtbN/FFmpeg-Builds",
+  "releaseTag": "autobuild-2026-11-15-12-40",
+  "assetName": "ffmpeg-n9.0.2-57-gd838f9f9ae-win64-lgpl-shared-9.0.zip",
+  "downloadUrl": "https://github.com/FFmpeg-Builds/FFmpeg-Builds/releases/download/autobuild-2026-11-15-12-40/ffmpeg-n9.0.2-57-gd838f9f9ae-win64-lgpl-shared-9.0.zip",
+  "sha256": "6305750BB1B4E3F80D17A6644FEC1CF57EEF12106C4F9192DDB05E14A6B522B0",
+  "videoEncoder": "libopenh264",
+  "notes": "Binários LGPL compartilhados (sem libx264/libx265). Atualizar periodicamente junto com FFmpeg.AutoGen."
+}

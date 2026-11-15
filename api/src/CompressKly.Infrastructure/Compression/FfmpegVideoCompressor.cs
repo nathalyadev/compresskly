@@ -9,22 +9,25 @@ using Microsoft.Extensions.Options;
 
 namespace CompressKly.Infrastructure.Compression;
 
-public sealed class FfmpegOptions
-{
-    public const string SectionName = "Ffmpeg";
-
-    public string FfmpegPath { get; set; } = "ffmpeg";
-    public string FfprobePath { get; set; } = "ffprobe";
-}
-
+/// <summary>
+/// Compressão com binários FFmpeg LGPL empacotados; validação prévia via FFmpeg.AutoGen (MIT).
+/// </summary>
 public sealed class FfmpegVideoCompressor : IVideoCompressor
 {
     private readonly FfmpegOptions _options;
+    private readonly FfmpegLibraryLoader _loader;
+    private readonly FfmpegMediaValidator _validator;
     private readonly ILogger<FfmpegVideoCompressor> _logger;
 
-    public FfmpegVideoCompressor(IOptions<FfmpegOptions> options, ILogger<FfmpegVideoCompressor> logger)
+    public FfmpegVideoCompressor(
+        IOptions<FfmpegOptions> options,
+        FfmpegLibraryLoader loader,
+        FfmpegMediaValidator validator,
+        ILogger<FfmpegVideoCompressor> logger)
     {
         _options = options.Value;
+        _loader = loader;
+        _validator = validator;
         _logger = logger;
     }
 
@@ -35,19 +38,23 @@ public sealed class FfmpegVideoCompressor : IVideoCompressor
         Action<int>? onProgress = null,
         CancellationToken cancellationToken = default)
     {
+        _loader.EnsureInitialized();
+
+        // Validação nativa (AutoGen) antes de qualquer processamento.
+        var probe = _validator.ValidateMp4(inputPath);
+
         Directory.CreateDirectory(Path.GetDirectoryName(outputPath)!);
 
         var preset = GetPreset(quality);
-        var durationSeconds = await ProbeDurationAsync(inputPath, cancellationToken);
+        var durationSeconds = probe.DurationSeconds;
 
         var args = new StringBuilder();
         args.Append("-y ");
         args.Append(CultureInfo.InvariantCulture, $"-i \"{inputPath}\" ");
-        args.Append("-c:v libx264 ");
+        args.Append(CultureInfo.InvariantCulture, $"-c:v {_options.VideoEncoder} ");
+        args.Append(CultureInfo.InvariantCulture, $"-b:v {preset.VideoBitrate} ");
         args.Append("-c:a aac ");
         args.Append(CultureInfo.InvariantCulture, $"-b:a {preset.AudioBitrate} ");
-        args.Append(CultureInfo.InvariantCulture, $"-crf {preset.Crf} ");
-        args.Append(CultureInfo.InvariantCulture, $"-preset {preset.Preset} ");
         args.Append("-movflags +faststart ");
         args.Append("-pix_fmt yuv420p ");
 
@@ -60,13 +67,18 @@ public sealed class FfmpegVideoCompressor : IVideoCompressor
 
         var startInfo = new ProcessStartInfo
         {
-            FileName = _options.FfmpegPath,
+            FileName = _loader.FfmpegExecutable,
             Arguments = args.ToString(),
+            WorkingDirectory = _loader.BinariesDirectory,
             RedirectStandardError = true,
             RedirectStandardOutput = true,
             UseShellExecute = false,
             CreateNoWindow = true
         };
+
+        // Garante que as DLLs LGPL do diretório empacotado sejam encontradas.
+        var pathEnv = startInfo.Environment["PATH"] ?? string.Empty;
+        startInfo.Environment["PATH"] = _loader.BinariesDirectory + Path.PathSeparator + pathEnv;
 
         using var process = new Process { StartInfo = startInfo, EnableRaisingEvents = true };
 
@@ -101,57 +113,47 @@ public sealed class FfmpegVideoCompressor : IVideoCompressor
         };
 
         process.BeginErrorReadLine();
-        await process.WaitForExitAsync(cancellationToken);
+
+        try
+        {
+            await process.WaitForExitAsync(cancellationToken);
+        }
+        catch (OperationCanceledException)
+        {
+            TryKill(process);
+            throw;
+        }
 
         if (process.ExitCode != 0)
         {
-            _logger.LogError("FFmpeg falhou (code {Code}): {Error}", process.ExitCode, stderr.ToString());
+            _logger.LogError(
+                "FFmpeg falhou (code {Code}, encoder {Encoder}): {Error}",
+                process.ExitCode,
+                _options.VideoEncoder,
+                stderr.ToString());
             throw new CompressionException("Não foi possível comprimir o vídeo. Tente novamente.");
         }
 
         onProgress?.Invoke(100);
     }
 
-    private async Task<double?> ProbeDurationAsync(string inputPath, CancellationToken cancellationToken)
+    private static void TryKill(Process process)
     {
-        var startInfo = new ProcessStartInfo
-        {
-            FileName = _options.FfprobePath,
-            Arguments =
-                $"-v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 \"{inputPath}\"",
-            RedirectStandardOutput = true,
-            RedirectStandardError = true,
-            UseShellExecute = false,
-            CreateNoWindow = true
-        };
-
         try
         {
-            using var process = Process.Start(startInfo);
-            if (process is null)
+            if (!process.HasExited)
             {
-                return null;
-            }
-
-            var output = await process.StandardOutput.ReadToEndAsync(cancellationToken);
-            await process.WaitForExitAsync(cancellationToken);
-
-            if (double.TryParse(output.Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out var duration))
-            {
-                return duration;
+                process.Kill(entireProcessTree: true);
             }
         }
-        catch (Exception ex)
+        catch
         {
-            _logger.LogWarning(ex, "Não foi possível obter duração do vídeo via ffprobe.");
+            // ignore
         }
-
-        return null;
     }
 
     private static int? TryParseProgress(string line, double? durationSeconds)
     {
-        // time=00:00:12.34
         const string marker = "time=";
         var index = line.IndexOf(marker, StringComparison.Ordinal);
         if (index < 0 || durationSeconds is null or <= 0)
@@ -171,10 +173,11 @@ public sealed class FfmpegVideoCompressor : IVideoCompressor
 
     private static QualityPreset GetPreset(CompressionQuality quality) => quality switch
     {
-        CompressionQuality.High => new QualityPreset(20, "medium", "160k", null),
-        CompressionQuality.Max => new QualityPreset(28, "faster", "96k", "scale='min(1280,iw)':-2"),
-        _ => new QualityPreset(23, "medium", "128k", null)
+        // Bitrate em vez de CRF: libopenh264 (LGPL) não usa o mesmo modelo do libx264 (GPL).
+        CompressionQuality.High => new QualityPreset("4M", "160k", null),
+        CompressionQuality.Max => new QualityPreset("1M", "96k", "scale='min(1280,iw)':-2"),
+        _ => new QualityPreset("2M", "128k", null)
     };
 
-    private sealed record QualityPreset(int Crf, string Preset, string AudioBitrate, string? Scale);
+    private sealed record QualityPreset(string VideoBitrate, string AudioBitrate, string? Scale);
 }

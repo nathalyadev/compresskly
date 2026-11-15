@@ -23,6 +23,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\CompressKly.Api\CompressKly.Api.csproj" />
+    <ProjectReference Include="..\..\src\CompressKly.Infrastructure\CompressKly.Infrastructure.csproj" />
   </ItemGroup>
 
 </Project>

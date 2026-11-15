@@ -19,7 +19,7 @@ public class VideosApiTests : IClassFixture<CompressKlyWebApplicationFactory>
     public async Task Upload_WithoutFile_ShouldReturnBadRequest()
     {
         using var content = new MultipartFormDataContent();
-        var response = await _client.PostAsync("/api/videos/upload", content);
+        var response = await _client.PostAsync("/api/v1/videos/upload", content);
 
         response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
     }
@@ -33,7 +33,7 @@ public class VideosApiTests : IClassFixture<CompressKlyWebApplicationFactory>
         fileContent.Headers.ContentType = new MediaTypeHeaderValue("video/mp4");
         content.Add(fileContent, "video", "sample.mp4");
 
-        var response = await _client.PostAsync("/api/videos/upload", content);
+        var response = await _client.PostAsync("/api/v1/videos/upload", content);
         response.StatusCode.Should().Be(HttpStatusCode.OK);
 
         var json = await response.Content.ReadAsStringAsync();
@@ -45,7 +45,7 @@ public class VideosApiTests : IClassFixture<CompressKlyWebApplicationFactory>
     [Fact]
     public async Task GetStatus_UnknownId_ShouldReturnNotFound()
     {
-        var response = await _client.GetAsync($"/api/videos/{Guid.NewGuid()}/status");
+        var response = await _client.GetAsync($"/api/v1/videos/{Guid.NewGuid()}/status");
         response.StatusCode.Should().Be(HttpStatusCode.NotFound);
     }
 }
