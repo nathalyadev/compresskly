@@ -13,6 +13,14 @@ const eslintConfig = defineConfig([
     },
 
     rules: {
+      "padding-line-between-statements": [
+        "error",
+        {
+          blankLine: "always",
+          prev: "directive",
+          next: "import",
+        },
+      ],
       // Import organization
       "import/order": [
         "error",
@@ -27,6 +35,16 @@ const eslintConfig = defineConfig([
             "type",
           ],
           pathGroups: [
+            {
+              pattern: "next/**",
+              group: "external",
+              position: "before",
+            },
+            {
+              pattern: "react-icons/**",
+              group: "external",
+              position: "after",
+            },
             {
               pattern: "@/**",
               group: "internal",

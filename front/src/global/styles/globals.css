@@ -2,24 +2,22 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
-/* @custom-variant dark (&:is(.dark *)); */
-
 :root {
   --cream: #f7f3ed;
   --black: #181818;
-  --gray: #5c5c5c;
+  --gray-text: #5c5c5c;
   --light-gray: #eeeeee;
   --beige: #dcd5cc;
   --petrol-blue: #28545a;
   --petrol-blue-dark: #0b3b45;
   --surface: #ffffff;
-  --background: oklch(0.985 0.002 247);
+  --background: var(--cream);
   --foreground: oklch(0.25 0.015 260);
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.25 0.015 260);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.25 0.015 260);
-  --primary: oklch(0.55 0.17 255);
+  --primary: var(--petrol-blue);
   --primary-foreground: oklch(0.99 0 0);
   --secondary: oklch(0.96 0.005 255);
   --secondary-foreground: oklch(0.25 0.015 260);
@@ -56,9 +54,11 @@
   --color-border: var(--border);
   --color-primary: var(--primary);
   --color-danger: var(--danger);
-  --font-sans: var(--font-sans);
-  --font-mono: var(--font-geist-mono);
-  --font-heading: var(--font-sans);
+  --font-sans: var(--font-manrope);
+  --font-manrope: var(--font-manrope);
+  --font-dm-serif-display: var(--font-dm-serif-display);
+  --font-heading: var(--font-manrope);
+  --color-gray-text: var(--gray-text);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -105,12 +105,9 @@ body {
 }
 
 body {
+  font-family: var(--font-manrope);
   margin: 0;
   min-height: 100vh;
-}
-
-a {
-  text-decoration: none;
 }
 
 ::selection {
@@ -118,13 +115,21 @@ a {
 }
 
 @layer base {
+  html {
+    /* Compensa o header sticky (h-16 / sm:h-18) ao ancorar seções */
+    scroll-padding-top: 5.5rem;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+
   * {
     @apply border-border outline-ring/50;
   }
   body {
     @apply bg-background text-foreground;
-  }
-  html {
-    @apply font-sans;
   }
 }

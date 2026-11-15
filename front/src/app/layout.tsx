@@ -1,19 +1,25 @@
-import { Geist, Geist_Mono } from "next/font/google";
+import { DM_Serif_Display, Manrope } from "next/font/google";
 
 import { AppShell } from "@/components/layout/AppShell";
 import { APP_DESCRIPTION, APP_NAME } from "@/lib/constants";
 
 import type { Metadata } from "next";
-import "./globals.css";
+import "@/global/styles/globals.css";
 
-const geistSans = Geist({
-  variable: "--font-sans",
+const manrope = Manrope({
+  variable: "--font-manrope",
   subsets: ["latin"],
+  weight: "variable",
+  display: "swap",
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+const dmSerifDisplay = DM_Serif_Display({
+  variable: "--font-dm-serif-display",
   subsets: ["latin"],
+  weight: "400",
+  style: ["normal", "italic"],
+  display: "swap",
+  preload: false,
 });
 
 export const metadata: Metadata = {
@@ -25,7 +31,8 @@ export default function RootLayout({ children }: React.PropsWithChildren) {
   return (
     <html
       lang="pt-BR"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${manrope.variable} ${dmSerifDisplay.variable} h-full antialiased`}
+      data-scroll-behavior="smooth"
     >
       <body className="bg-background text-foreground">
         <AppShell>{children}</AppShell>

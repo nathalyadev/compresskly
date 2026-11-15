@@ -1,7 +1,10 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+
+import { BiImage } from "react-icons/bi";
 import { FiHome, FiSettings, FiVideo } from "react-icons/fi";
 
 import {
@@ -16,8 +19,6 @@ import {
   SidebarMenuItem,
   SidebarRail,
 } from "@/components/ui/sidebar";
-import Image from "next/image";
-import { BiImage } from "react-icons/bi";
 
 const navItems = [
   { href: "/", label: "Início", icon: FiHome },
@@ -67,7 +68,7 @@ export function AppSidebar() {
         </SidebarGroup>
       </SidebarContent>
 
-      <SidebarFooter className="h-15 flex items-center justify-center p-2 text-xs text-sidebar-foreground/70 group-data-[collapsible=icon]:hidden">
+      <SidebarFooter className="h-15 md:flex hidden items-center justify-center p-2 text-xs text-sidebar-foreground/70 group-data-[collapsible=icon]:hidden">
         Ctrl+B para alternar o menu
       </SidebarFooter>
       <SidebarRail />
