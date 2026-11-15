@@ -1,9 +1,7 @@
 import { DM_Serif_Display, Manrope } from "next/font/google";
 
 import { AppShell } from "@/components/layout/AppShell";
-import { APP_DESCRIPTION, APP_NAME } from "@/lib/constants";
 
-import type { Metadata } from "next";
 import "@/global/styles/globals.css";
 
 const manrope = Manrope({
@@ -21,11 +19,6 @@ const dmSerifDisplay = DM_Serif_Display({
   display: "swap",
   preload: false,
 });
-
-export const metadata: Metadata = {
-  title: `${APP_NAME} — Compressão de vídeos MP4`,
-  description: APP_DESCRIPTION,
-};
 
 export default function RootLayout({ children }: React.PropsWithChildren) {
   return (

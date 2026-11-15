@@ -5,8 +5,13 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 import { BiImage } from "react-icons/bi";
-import { FiHome, FiSettings, FiVideo } from "react-icons/fi";
+import { FiChevronRight, FiHome, FiSettings, FiVideo } from "react-icons/fi";
 
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from "@/components/ui/collapsible";
 import {
   Sidebar,
   SidebarContent,
@@ -17,17 +22,69 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
+  SidebarMenuSub,
+  SidebarMenuSubButton,
+  SidebarMenuSubItem,
   SidebarRail,
 } from "@/components/ui/sidebar";
 
-const navItems = [
-  { href: "/", label: "Início", icon: FiHome },
-  { href: "/videos/compressao", label: "Comprimir", icon: FiVideo },
-  { href: "/historico", label: "Histórico", icon: FiHome },
-  { href: "/videos", label: "Vídeos", icon: FiVideo },
-  { href: "/imagens", label: "Imagens", icon: BiImage },
-  { href: "/configuracoes", label: "Configurações", icon: FiSettings },
-] as const;
+import type { IconType } from "react-icons";
+
+type NavSubItem = {
+  href: string;
+  label: string;
+};
+
+type NavItem =
+  | {
+      type: "link";
+      href: string;
+      label: string;
+      icon: IconType;
+    }
+  | {
+      type: "group";
+      label: string;
+      icon: IconType;
+      basePath: string;
+      children: NavSubItem[];
+    };
+
+const navItems: NavItem[] = [
+  { type: "link", href: "/", label: "Início", icon: FiHome },
+  { type: "link", href: "/historico", label: "Histórico", icon: FiHome },
+  {
+    type: "group",
+    label: "Vídeos",
+    icon: FiVideo,
+    basePath: "/videos",
+    children: [
+      { href: "/videos", label: "Listagem dos vídeos" },
+      { href: "/videos/compressao", label: "Comprimir" },
+    ],
+  },
+  {
+    type: "group",
+    label: "Imagens",
+    icon: BiImage,
+    basePath: "/imagens",
+    children: [
+      { href: "/imagens", label: "Listagem das imagens" },
+      { href: "/imagens/compressao", label: "Comprimir" },
+    ],
+  },
+  {
+    type: "link",
+    href: "/configuracoes",
+    label: "Configurações",
+    icon: FiSettings,
+  },
+];
+
+function isActivePath(pathname: string, href: string) {
+  if (href === "/") return pathname === "/";
+  return pathname === href;
+}
 
 export function AppSidebar() {
   const pathname = usePathname();
@@ -36,7 +93,12 @@ export function AppSidebar() {
     <Sidebar collapsible="offcanvas" side="left">
       <SidebarHeader>
         <div className="flex items-center gap-3 px-2 py-1">
-         <Image src="/images/logo/logo-white.svg" alt="Logo" width={146} height={35} />
+          <Image
+            src="/images/logo/logo-white.svg"
+            alt="Logo"
+            width={146}
+            height={35}
+          />
         </div>
       </SidebarHeader>
 
@@ -44,25 +106,70 @@ export function AppSidebar() {
         <SidebarGroup>
           <SidebarGroupContent>
             <SidebarMenu>
-              {navItems.map(({ href, label, icon: Icon }) => (
-                <SidebarMenuItem key={href}>
-                  <SidebarMenuButton
+              {navItems.map((item) => {
+                if (item.type === "link") {
+                  const Icon = item.icon;
+                  return (
+                    <SidebarMenuItem key={item.href}>
+                      <SidebarMenuButton
+                        asChild
+                        isActive={isActivePath(pathname, item.href)}
+                        tooltip={item.label}
+                        size="lg"
+                      >
+                        <Link href={item.href}>
+                          <Icon aria-hidden />
+                          <span>{item.label}</span>
+                        </Link>
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                  );
+                }
+
+                const Icon = item.icon;
+                const groupOpen = pathname.startsWith(item.basePath);
+
+                return (
+                  <Collapsible
+                    key={item.basePath}
                     asChild
-                    isActive={
-                      href === "/"
-                        ? pathname === "/"
-                        : pathname.startsWith(href)
-                    }
-                    tooltip={label}
-                    size={'lg'}
+                    defaultOpen={groupOpen}
+                    className="group/collapsible"
                   >
-                    <Link href={href}>
-                      <Icon aria-hidden />
-                      <span>{label}</span>
-                    </Link>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              ))}
+                    <SidebarMenuItem>
+                      <CollapsibleTrigger asChild>
+                        <SidebarMenuButton size="lg" tooltip={item.label}>
+                          <Icon aria-hidden />
+                          <span>{item.label}</span>
+                          <FiChevronRight
+                            aria-hidden
+                            className="ml-auto transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90"
+                          />
+                        </SidebarMenuButton>
+                      </CollapsibleTrigger>
+
+                      <CollapsibleContent>
+                        <SidebarMenuSub className="mx-0 translate-x-0 gap-2 border-none px-0 py-2 pl-4">
+                          {item.children.map((child) => (
+                            <SidebarMenuSubItem key={child.href}>
+                              <SidebarMenuSubButton
+                                asChild
+                                isActive={isActivePath(pathname, child.href)}
+                                size="md"
+                                className="h-12 gap-4 px-4 text-base"
+                              >
+                                <Link href={child.href}>
+                                  <span>{child.label}</span>
+                                </Link>
+                              </SidebarMenuSubButton>
+                            </SidebarMenuSubItem>
+                          ))}
+                        </SidebarMenuSub>
+                      </CollapsibleContent>
+                    </SidebarMenuItem>
+                  </Collapsible>
+                );
+              })}
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>

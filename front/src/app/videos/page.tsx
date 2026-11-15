@@ -1,5 +1,5 @@
-import { VideoCompressor } from "@/components/VideoCompressor";
+import { VideosModule } from "@/modules/videos";
 
 export default function VideosPage() {
-  return <VideoCompressor />;
+  return <VideosModule />;
 }

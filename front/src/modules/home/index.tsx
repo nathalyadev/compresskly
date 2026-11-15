@@ -26,7 +26,7 @@ export const HomeModule = () => {
         <Button
           size="lg"
           className="w-fit px-6 sm:px-8 py-5 sm:py-6 text-sm sm:text-base"
-          onClick={() => router.push("/compressor")}
+          onClick={() => router.push("/videos/compressao")}
         >
           <GoVideo /> Começar agora
         </Button>

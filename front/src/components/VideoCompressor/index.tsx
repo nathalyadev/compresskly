@@ -2,6 +2,14 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import {
+  FiLock,
+  FiMonitor,
+  FiShield,
+  FiZap,
+} from "react-icons/fi";
+import { GoVideo } from "react-icons/go";
+
 import { CompressionProgressPanel } from "@/components/CompressionProgressPanel";
 import { CompressionResultCard } from "@/components/CompressionResultCard";
 import { ErrorAlert } from "@/components/ErrorAlert";
@@ -22,6 +30,29 @@ import type {
   CompressionResult,
   VideoFileInfo,
 } from "@/types/video";
+
+const FEATURES = [
+  {
+    icon: FiZap,
+    title: "Compressão rápida",
+    description: "Processamento em poucos segundos",
+  },
+  {
+    icon: FiShield,
+    title: "Alta qualidade",
+    description: "Mantém a qualidade do seu conteúdo",
+  },
+  {
+    icon: FiLock,
+    title: "Seguro",
+    description: "Seus arquivos são processados com total segurança",
+  },
+  {
+    icon: FiMonitor,
+    title: "Funciona em qualquer lugar",
+    description: "Acesse de onde estiver, no seu navegador",
+  },
+] as const;
 
 export function VideoCompressor() {
   const [appState, setAppState] = useState<AppState>("idle");
@@ -179,93 +210,139 @@ export function VideoCompressor() {
   const selectedWithDuration = selected
     ? { ...selected, duration: duration ?? selected.duration }
     : null;
+  const showUpload =
+    appState === "idle" ||
+    appState === "invalid" ||
+    appState === "too_large";
 
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 py-8 sm:px-6 sm:py-10">
-      <div className="space-y-2">
-        <h1 className="text-3xl font-normal tracking-tight text-[#202124] sm:text-4xl">
-          Comprima seus vídeos
-        </h1>
-        <p className="max-w-2xl text-base text-[#5f6368] sm:text-lg">
-          Reduza o tamanho de arquivos MP4 mantendo uma boa qualidade visual.
-          Ideal para compartilhar, enviar e armazenar com mais facilidade.
-        </p>
-      </div>
-
-      {errorMessage ? (
-        <ErrorAlert
-          message={errorMessage}
-          onDismiss={() => {
-            setErrorMessage(null);
-            if (appState === "invalid" || appState === "too_large") {
-              setAppState(selected ? "selected" : "idle");
-            }
-          }}
-        />
-      ) : null}
-
-      {appState === "idle" ||
-      appState === "invalid" ||
-      appState === "too_large" ? (
-        <VideoUploadZone
-          onFileAccepted={handleFileAccepted}
-          onValidationError={handleValidationError}
-        />
-      ) : null}
-
-      {(appState === "selected" || appState === "error") &&
-      selectedWithDuration ? (
-        <div className="flex flex-col gap-5">
-          <VideoPreviewCard
-            name={selectedWithDuration.name}
-            size={selectedWithDuration.size}
-            duration={selectedWithDuration.duration}
-            previewUrl={selectedWithDuration.previewUrl}
-            label="Pré-visualização do vídeo original"
-          />
-
-          <QualitySelector
-            value={quality}
-            originalSize={selectedWithDuration.size}
-            onChange={setQuality}
-            disabled={isBusy}
-          />
-
-          <div className="flex flex-col gap-3 sm:flex-row">
-            <Button
-              type="button"
-              size="lg"
-              className="w-full sm:flex-1"
-              onClick={handleCompress}
-              disabled={isBusy}
-            >
-              Iniciar compressão
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              size="lg"
-              className="w-full sm:flex-1"
-              onClick={resetAll}
-              disabled={isBusy}
-            >
-              Escolher outro arquivo
-            </Button>
-          </div>
+    <section className="flex-1 px-[30px] py-8">
+      <div className="flex w-full flex-col gap-8">
+        <div className="flex flex-col gap-2 sm:gap-3">
+          <p className="text-xs font-medium tracking-[0.12em] text-gray-text uppercase">
+            Compressão de arquivos
+          </p>
+          <h1 className="text-[clamp(1.75rem,5vw,3rem)] leading-tight font-dm-serif-display">
+            Comprima seus vídeos
+          </h1>
+          <p className="max-w-2xl text-[clamp(0.95rem,2.5vw,1.125rem)] leading-relaxed text-gray-text">
+            Reduza o tamanho dos seus arquivos mantendo a melhor qualidade
+            visual. Ideal para compartilhar, enviar e armazenar com mais
+            facilidade.
+          </p>
         </div>
-      ) : null}
 
-      {isBusy ? <CompressionProgressPanel progress={progress} /> : null}
+        {errorMessage ? (
+          <ErrorAlert
+            message={errorMessage}
+            onDismiss={() => {
+              setErrorMessage(null);
+              if (appState === "invalid" || appState === "too_large") {
+                setAppState(selected ? "selected" : "idle");
+              }
+            }}
+          />
+        ) : null}
 
-      {appState === "completed" && result && resultPreviewUrl ? (
-        <CompressionResultCard
-          result={result}
-          previewUrl={resultPreviewUrl}
-          onDownload={handleDownload}
-          onReset={resetAll}
-          downloading={downloading}
-        />
-      ) : null}
-    </div>
+        {showUpload ? (
+          <div className="flex flex-col gap-6 rounded-2xl bg-surface p-5 ring-1 ring-foreground/8 sm:p-7">
+            <span className="inline-flex w-fit items-center gap-1.5 rounded-lg bg-muted px-3 py-1.5 text-sm font-medium text-gray-text">
+              <GoVideo className="h-3.5 w-3.5" aria-hidden />
+              Vídeos
+            </span>
+
+            <VideoUploadZone
+              onFileAccepted={handleFileAccepted}
+              onValidationError={handleValidationError}
+            />
+
+            <ul className="grid grid-cols-1 gap-6 border-t border-border pt-6 sm:grid-cols-2 lg:grid-cols-4 lg:gap-0">
+              {FEATURES.map(({ icon: Icon, title, description }, index) => (
+                <li
+                  key={title}
+                  className={`flex flex-col gap-3 lg:px-5 ${
+                    index > 0 ? "lg:border-l lg:border-border" : ""
+                  } ${index === 0 ? "lg:pl-0" : ""} ${
+                    index === FEATURES.length - 1 ? "lg:pr-0" : ""
+                  }`}
+                >
+                  <div className="flex h-10 w-10 items-center justify-center rounded-full bg-muted text-primary">
+                    <Icon className="h-4 w-4" aria-hidden />
+                  </div>
+                  <div className="flex flex-col gap-1">
+                    <p className="text-sm font-semibold text-foreground">
+                      {title}
+                    </p>
+                    <p className="text-sm leading-relaxed text-gray-text">
+                      {description}
+                    </p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
+
+        {(appState === "selected" || appState === "error") &&
+        selectedWithDuration ? (
+          <div className="flex flex-col gap-5 rounded-2xl bg-surface p-5 ring-1 ring-foreground/8 sm:p-7">
+            <VideoPreviewCard
+              name={selectedWithDuration.name}
+              size={selectedWithDuration.size}
+              duration={selectedWithDuration.duration}
+              previewUrl={selectedWithDuration.previewUrl}
+              label="Pré-visualização do vídeo original"
+            />
+
+            <QualitySelector
+              value={quality}
+              originalSize={selectedWithDuration.size}
+              onChange={setQuality}
+              disabled={isBusy}
+            />
+
+            <div className="flex flex-col gap-3 sm:flex-row">
+              <Button
+                type="button"
+                size="lg"
+                className="w-full sm:flex-1"
+                onClick={handleCompress}
+                disabled={isBusy}
+              >
+                Iniciar compressão
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                size="lg"
+                className="w-full sm:flex-1"
+                onClick={resetAll}
+                disabled={isBusy}
+              >
+                Escolher outro arquivo
+              </Button>
+            </div>
+          </div>
+        ) : null}
+
+        {isBusy ? (
+          <div className="rounded-2xl bg-surface p-5 ring-1 ring-foreground/8 sm:p-7">
+            <CompressionProgressPanel progress={progress} />
+          </div>
+        ) : null}
+
+        {appState === "completed" && result && resultPreviewUrl ? (
+          <div className="rounded-2xl bg-surface p-5 ring-1 ring-foreground/8 sm:p-7">
+            <CompressionResultCard
+              result={result}
+              previewUrl={resultPreviewUrl}
+              onDownload={handleDownload}
+              onReset={resetAll}
+              downloading={downloading}
+            />
+          </div>
+        ) : null}
+      </div>
+    </section>
   );
 }
