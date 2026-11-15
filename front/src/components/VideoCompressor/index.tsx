@@ -18,11 +18,9 @@ import { Button } from "@/components/ui/components";
 import { VideoPreviewCard } from "@/components/VideoPreviewCard";
 import { VideoUploadZone } from "@/components/VideoUploadZone";
 import { useVideoDuration } from "@/hooks/use-video-duration";
-import {
-  compressVideoRequest,
-  downloadCompressedVideo,
-} from "@/lib/api-client";
 import { ERROR_MESSAGES, STATUS_MESSAGES } from "@/lib/constants";
+import { downloadCompressedVideoService } from "@/services/video/download-compressed-video/download-compressed-video.service";
+import { runVideoCompressionService } from "@/services/video/run-video-compression/run-video-compression.service";
 import type {
   AppState,
   CompressionProgress,
@@ -153,7 +151,7 @@ export function VideoCompressor() {
     });
 
     try {
-      const compressionResult = await compressVideoRequest({
+      const compressionResult = await runVideoCompressionService({
         file: selected.file,
         quality,
         signal: controller.signal,
@@ -172,7 +170,9 @@ export function VideoCompressor() {
         },
       });
 
-      setResultPreviewUrl(`${compressionResult.downloadUrl}?preview=1`);
+      setResultPreviewUrl(
+        compressionResult.previewUrl ?? compressionResult.downloadUrl,
+      );
       setResult(compressionResult);
       setAppState("completed");
       setProgress({
@@ -195,8 +195,8 @@ export function VideoCompressor() {
     setErrorMessage(null);
 
     try {
-      await downloadCompressedVideo({
-        downloadUrl: result.downloadUrl,
+      await downloadCompressedVideoService({
+        videoId: result.videoId,
         fileName: result.fileName,
       });
     } catch {

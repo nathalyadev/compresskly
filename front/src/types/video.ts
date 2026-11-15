@@ -33,7 +33,7 @@ export interface CompressionProgress {
 }
 
 export interface CompressionResult {
-  jobId: string;
+  videoId: string;
   originalSize: number;
   compressedSize: number;
   savedBytes: number;
@@ -53,7 +53,7 @@ export interface ApiProgressEvent {
   progress?: number;
   message?: string;
   status?: CompressionStatus;
-  jobId?: string;
+  videoId?: string;
   originalSize?: number;
   compressedSize?: number;
   savedBytes?: number;
