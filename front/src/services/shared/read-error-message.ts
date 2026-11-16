@@ -2,7 +2,10 @@ import { ERROR_MESSAGES } from "@/lib/constants";
 
 import type { ApiErrorResponse } from "./types";
 
-export async function readErrorMessage(response: Response): Promise<string> {
+export async function readErrorMessage(
+  response: Response,
+  fallback: string = ERROR_MESSAGES.processingFailed,
+): Promise<string> {
   try {
     const data = (await response.json()) as ApiErrorResponse;
     if (data.message) return data.message;
@@ -14,5 +17,6 @@ export async function readErrorMessage(response: Response): Promise<string> {
   } catch {
     // ignore parse errors
   }
-  return ERROR_MESSAGES.processingFailed;
+  return fallback;
 }
+

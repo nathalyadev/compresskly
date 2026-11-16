@@ -38,6 +38,7 @@ Encoder de vídeo: `libopenh264` (compatível com LGPL). O uso do código exige 
 - **Compressão** — `POST /api/v1/videos/{id}/compress` (`high`, `balanced`, `max`)
 - **Status** — `GET /api/v1/videos/{id}/status` (progresso e estado)
 - **Download** — `GET /api/v1/videos/{id}/download`
+- **Imagens** — `POST /api/v1/images/compress` (JPEG, PNG, WebP, AVIF)
 - **Swagger** — documentação OpenAPI e respostas de erro padronizadas
 - **Testes** — unitários e de integração
 
@@ -114,7 +115,9 @@ A API estará disponível na porta configurada em `launchSettings.json` (padrão
 
 | Chave | Descrição |
 |---|---|
-| `Upload:MaxFileSizeMb` | Limite de upload em megabytes |
+| `Upload:MaxFileSizeMb` | Limite de upload de vídeo em megabytes |
+| `Images:MaxFileSizeMb` | Limite de upload de imagem em megabytes |
+| `Images:MaxMegapixels` | Limite de megapixels por imagem |
 | `Storage:RootPath` | Raiz dos arquivos (ex.: `../../storage`) |
 | `Ffmpeg:BinariesPath` | Pasta dos binários; vazio = `{BaseDirectory}/ffmpeg/win-x64` |
 | `Ffmpeg:ExpectedVersionPrefix` | Prefixo da versão nativa (ex.: `n9.0`) |
@@ -138,8 +141,10 @@ A API estará disponível na porta configurada em `launchSettings.json` (padrão
 | `POST` | `/api/v1/videos/{id}/compress` | Inicia compressão (`{ "quality": "balanced" }`) |
 | `GET` | `/api/v1/videos/{id}/status` | Status / progresso |
 | `GET` | `/api/v1/videos/{id}/download` | Download do arquivo comprimido |
+| `POST` | `/api/v1/images/compress` | Comprime/converte imagem (`format`, `quality`) |
 
-Qualidades aceitas: `high`, `balanced`, `max`.
+Qualidades de vídeo: `high`, `balanced`, `max`.  
+Imagens: `format` = `jpeg` \| `png` \| `webp` \| `avif`; `quality` = 1–100.
 
 ## Decisões técnicas
 
