@@ -17,6 +17,7 @@ public static class DependencyInjection
     {
         services.Configure<StorageOptions>(configuration.GetSection(StorageOptions.SectionName));
         services.Configure<FfmpegOptions>(configuration.GetSection(FfmpegOptions.SectionName));
+        services.Configure<ImageOptions>(configuration.GetSection(ImageOptions.SectionName));
 
         var connectionString = configuration.GetConnectionString("Default")
             ?? "Data Source=compresskly.db";
@@ -29,7 +30,9 @@ public static class DependencyInjection
         services.AddSingleton<FfmpegLibraryLoader>();
         services.AddSingleton<FfmpegMediaValidator>();
         services.AddSingleton<IMediaFileValidator>(sp => sp.GetRequiredService<FfmpegMediaValidator>());
+        services.AddSingleton<IImageFileValidator, FfmpegImageValidator>();
         services.AddSingleton<IVideoCompressor, FfmpegVideoCompressor>();
+        services.AddSingleton<IImageCompressor, FfmpegImageCompressor>();
 
         return services;
     }

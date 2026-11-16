@@ -22,7 +22,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\CompressKly.Application\CompressKly.Application.csproj" />
-    <ProjectReference Include="..\..\src\CompressKly.Domain\CompressKly.Domain.csproj" />
+    <ProjectReference Include="..\..\src\CompressKly.Core\CompressKly.Core.csproj" />
   </ItemGroup>
 
 </Project>

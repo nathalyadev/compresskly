@@ -1,5 +1,6 @@
 using System.Reflection;
 using CompressKly.Api.OpenApi;
+using Microsoft.AspNetCore.Http;
 using Microsoft.OpenApi;
 
 namespace CompressKly.Api.Extensions;
@@ -16,14 +17,30 @@ public static class SwaggerExtensions
                 {
                     Title = "CompressKly API",
                     Version = "v1",
-                    Description = "API REST para upload, compressão e download de vídeos MP4.",
+                    Description =
+                        "API REST para compressão de vídeos MP4 e compressão/conversão de imagens (JPEG, PNG, WebP, AVIF).",
                     Contact = new OpenApiContact
                     {
                         Name = "CompressKly"
                     }
                 });
 
-            options.TagActionsBy(_ => ["Videos"]);
+            options.TagActionsBy(api =>
+            {
+                if (api.ActionDescriptor.EndpointMetadata.OfType<TagsAttribute>().FirstOrDefault() is { } tags &&
+                    tags.Tags.Count > 0)
+                {
+                    return tags.Tags.ToList();
+                }
+
+                if (api.ActionDescriptor.RouteValues.TryGetValue("controller", out var controller) &&
+                    !string.IsNullOrWhiteSpace(controller))
+                {
+                    return [controller];
+                }
+
+                return ["Default"];
+            });
             options.ResolveConflictingActions(descriptions => descriptions.First());
 
             IncludeXmlComments(options, Assembly.GetExecutingAssembly());

@@ -13,7 +13,10 @@ public static class DependencyInjectionExtensions
         var maxFileSizeMb = configuration.GetValue("Upload:MaxFileSizeMb", 500);
         var maxFileSizeBytes = maxFileSizeMb * 1024L * 1024L;
 
-        services.AddApplication(maxFileSizeBytes);
+        var maxImageFileSizeMb = configuration.GetValue("Images:MaxFileSizeMb", 25);
+        var maxImageFileSizeBytes = maxImageFileSizeMb * 1024L * 1024L;
+
+        services.AddApplication(maxFileSizeBytes, maxImageFileSizeBytes);
         services.AddApplicationModule();
         services.AddCoreModule();
         services.AddInfrastructure(configuration);

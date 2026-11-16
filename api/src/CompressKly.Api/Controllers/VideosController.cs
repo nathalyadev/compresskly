@@ -12,11 +12,12 @@ using ValidationException = CompressKly.Core.Exceptions.ValidationException;
 namespace CompressKly.Api.Controllers
 {
 
-    [ApiController]
-    [Route("api/v1/videos")]
     /// <summary>
     /// Upload, compressão, acompanhamento e download de vídeos MP4.
     /// </summary>
+    [ApiController]
+    [Route("api/v1/videos")]
+    [Tags("Videos")]
     public class VideosController(
          UploadVideoHandler uploadHandler,
          CompressVideoHandler compressHandler,

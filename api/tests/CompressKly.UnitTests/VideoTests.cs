@@ -1,6 +1,6 @@
-using CompressKly.Domain.Entities;
-using CompressKly.Domain.Enums;
-using CompressKly.Domain.Exceptions;
+using CompressKly.Core.Entities;
+using CompressKly.Core.Enums;
+using CompressKly.Core.Exceptions;
 using FluentAssertions;
 
 namespace CompressKly.UnitTests;
