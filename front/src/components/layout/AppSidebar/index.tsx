@@ -52,14 +52,14 @@ type NavItem =
 
 const navItems: NavItem[] = [
   { type: "link", href: "/", label: "Início", icon: FiHome },
-  { type: "link", href: "/historico", label: "Histórico", icon: FiHome },
+  // { type: "link", href: "/historico", label: "Histórico", icon: FiHome },
   {
     type: "group",
     label: "Vídeos",
     icon: FiVideo,
     basePath: "/videos",
     children: [
-      { href: "/videos", label: "Listagem dos vídeos" },
+      // { href: "/videos", label: "Listagem dos vídeos" },
       { href: "/videos/compressao", label: "Comprimir" },
     ],
   },
@@ -69,7 +69,7 @@ const navItems: NavItem[] = [
     icon: BiImage,
     basePath: "/imagens",
     children: [
-      { href: "/imagens", label: "Listagem das imagens" },
+      // { href: "/imagens", label: "Listagem das imagens" },
       { href: "/imagens/compressao", label: "Comprimir" },
     ],
   },
@@ -175,10 +175,21 @@ export function AppSidebar() {
         </SidebarGroup>
       </SidebarContent>
 
-      <SidebarFooter className="h-15 md:flex hidden items-center justify-center p-2 text-xs text-sidebar-foreground/70 group-data-[collapsible=icon]:hidden">
+      <SidebarFooter className="z-1 h-15 md:flex hidden items-center justify-center p-2 text-xs text-sidebar-foreground/70 group-data-[collapsible=icon]:hidden">
         Ctrl+B para alternar o menu
       </SidebarFooter>
       <SidebarRail />
+
+      <div className="absolute bottom-0 md:flex hidden">
+        <div className="h-87.25">
+          <Image
+          src="/images/sidebar/sidebar-bottom.svg"
+          alt="Sidebar Bottom"
+          width={255}
+          height={345}
+          />
+        </div>
+      </div>
     </Sidebar>
   );
 }

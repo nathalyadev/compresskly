@@ -2,6 +2,8 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
   --cream: #f7f3ed;
   --black: #181818;
@@ -44,6 +46,36 @@
   --sidebar-accent-foreground: var(--cream);
   --sidebar-border: oklch(0.922 0 0);
   --sidebar-ring: oklch(0.708 0 0);
+  --settings-accent: #0b3b45;
+  --settings-segment-bg: #eceae6;
+  --settings-card-border: #e5e2dc;
+}
+
+.dark {
+  --gray-text: #b4bcc0;
+  --surface: #1a2629;
+  --background: #0f181b;
+  --foreground: oklch(0.93 0.01 260);
+  --card: #1a2629;
+  --card-foreground: oklch(0.93 0.01 260);
+  --popover: #1a2629;
+  --popover-foreground: oklch(0.93 0.01 260);
+  --primary: #3d7a82;
+  --primary-foreground: oklch(0.99 0 0);
+  --secondary: oklch(0.28 0.02 255);
+  --secondary-foreground: oklch(0.93 0.01 260);
+  --muted: oklch(0.28 0.02 255);
+  --muted-foreground: oklch(0.68 0.02 260);
+  --accent: oklch(0.32 0.04 255);
+  --accent-foreground: oklch(0.93 0.01 260);
+  --destructive: oklch(0.65 0.2 25);
+  --danger: oklch(0.65 0.2 25);
+  --border: oklch(0.35 0.02 255);
+  --input: oklch(0.35 0.02 255);
+  --ring: oklch(0.55 0.12 255);
+  --settings-accent: var(--cream);
+  --settings-segment-bg: oklch(0.26 0.015 255);
+  --settings-card-border: oklch(0.35 0.02 255);
 }
 
 @theme inline {

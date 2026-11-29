@@ -55,15 +55,98 @@ As principais tecnologias utilizadas neste projeto são:
 
 ```text
 front/
+├── public/
+│   ├── favicon.ico
+│   └── images/
+│       ├── error/
+│       │   ├── error.svg
+│       │   └── not-found.svg
+│       ├── home/
+│       │   └── background.svg
+│       └── logo/
+│           ├── logo.svg
+│           └── logo-white.svg
 ├── src/
-│   ├── app/              # layout.tsx, page.tsx, globals.css
-│   ├── components/       # compressor, upload, progresso, preview…
-│   │   └── ui/           # componentes shadcn
-│   ├── hooks/            # ex.: duração do vídeo no client
-│   ├── lib/              # api-client, constants, validation, utils
-│   └── types/            # tipos compartilhados (video)
+│   ├── app/                          # App Router (rotas e boundaries)
+│   │   ├── layout.tsx
+│   │   ├── page.tsx                  # home
+│   │   ├── error.tsx
+│   │   ├── not-found.tsx
+│   │   ├── videos/
+│   │   │   ├── page.tsx
+│   │   └── imagens/
+│   │       ├── page.tsx
+│   ├── components/
+│   │   ├── layout/
+│   │   │   ├── AppShell/
+│   │   │   ├── AppSidebar/
+│   │   │   ├── Header/
+│   │   │   └── Footer/
+│   │   ├── ui/                       # shadcn/ui (radix-nova)
+│   │   │   ├── alert.tsx
+│   │   │   ├── badge.tsx
+│   │   │   ├── button.tsx
+│   │   │   ├── card.tsx
+│   │   │   ├── collapsible.tsx
+│   │   │   ├── components.tsx
+│   │   │   ├── input.tsx
+│   │   │   ├── label.tsx
+│   │   │   ├── progress.tsx
+│   │   │   ├── radio-group.tsx
+│   │   │   ├── separator.tsx
+│   │   │   ├── sheet.tsx
+│   │   │   ├── sidebar.tsx
+│   │   │   ├── skeleton.tsx
+│   │   │   └── tooltip.tsx
+│   ├── global/
+│   │   └── styles/
+│   │       └── globals.css
+│   ├── hooks/
+│   │   ├── use-mobile.ts
+│   │   ├── use-video-duration.ts
+│   │   └── use-image-dimensions.ts
+│   ├── lib/
+│   │   ├── constants.ts
+│   │   └── utils.ts
+│   ├── modules/                      # páginas compostas (feature modules)
+│   │   ├── home/
+│   │   ├── images/
+│   │   │   ├── index.tsx
+│   │   │   └── compression/
+│   │   ├── error/
+│   │   └── not-found/
+│   ├── services/                     # chamadas HTTP à API
+│   │   ├── config.ts
+│   │   ├── shared/
+│   │   │   ├── map-api-status.ts
+│   │   │   ├── read-error-message.ts
+│   │   │   └── types.ts
+│   │   ├── video/
+│   │   │   └── run-video-compression/
+│   │   │       ├── run-video-compression.service.ts
+│   │   │       └── types.ts
+│   │   └── images/
+│   │       └── compress-image/
+│   │           ├── compress-image.service.ts
+│   │           └── types.ts
+│   └── types/
+│       ├── video.ts
+│       └── image.ts
 ├── .env.example
-└── package.json
+├── .cursorignore
+├── .vscode/
+│   └── settings.json
+├── AGENTS.md
+├── CLAUDE.md
+├── components.json                   # config shadcn/ui
+├── Dockerfile
+├── eslint.config.mjs
+├── next.config.ts
+├── package.json
+├── postcss.config.mjs
+├── README.md
+├── tsconfig.json
+└── yarn.lock
 ```
 
 ## Pré-requisitos

@@ -1,6 +1,7 @@
 import { DM_Serif_Display, Manrope } from "next/font/google";
 
 import { AppShell } from "@/components/layout/AppShell";
+import { ThemeProvider } from "@/components/providers/ThemeProvider";
 
 import "@/global/styles/globals.css";
 
@@ -26,9 +27,12 @@ export default function RootLayout({ children }: React.PropsWithChildren) {
       lang="pt-BR"
       className={`${manrope.variable} ${dmSerifDisplay.variable} h-full antialiased`}
       data-scroll-behavior="smooth"
+      suppressHydrationWarning
     >
       <body className="bg-background text-foreground">
-        <AppShell>{children}</AppShell>
+        <ThemeProvider>
+          <AppShell>{children}</AppShell>
+        </ThemeProvider>
       </body>
     </html>
   );

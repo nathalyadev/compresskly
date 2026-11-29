@@ -22,6 +22,8 @@ front/out/
 **/build
 **/bin
 **/obj
+**/server.js
+**/web.config
 
 # misc
 .DS_Store
