@@ -15,6 +15,8 @@
   <img src="https://img.shields.io/badge/.NET-10-512BD4?style=flat-square&logo=dotnet&logoColor=white" alt=".NET" />
 </p>
 
+<img width="1920" height="953" alt="compresskly_home" src="https://github.com/user-attachments/assets/d1ad4651-9b6e-464d-a6a2-218761418eca" />
+
 ---
 
 ## Sobre o projeto
