@@ -2,12 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import {
-  FiLock,
-  FiMonitor,
-  FiShield,
-  FiZap,
-} from "react-icons/fi";
+import { FiLock, FiMonitor, FiShield, FiZap } from "react-icons/fi";
 import { BiImage } from "react-icons/bi";
 
 import { ErrorAlert } from "@/components/ErrorAlert";
@@ -179,9 +174,7 @@ export function ImageCompressor() {
     } catch (error) {
       if (controller.signal.aborted) return;
       const message =
-        error instanceof Error
-          ? error.message
-          : IMAGE_ERROR_MESSAGES.generic;
+        error instanceof Error ? error.message : IMAGE_ERROR_MESSAGES.generic;
       setErrorMessage(message);
       setAppState("error");
     }
@@ -211,9 +204,7 @@ export function ImageCompressor() {
       }
     : null;
   const showUpload =
-    appState === "idle" ||
-    appState === "invalid" ||
-    appState === "too_large";
+    appState === "idle" || appState === "invalid" || appState === "too_large";
 
   return (
     <section className="flex-1 px-[30px] py-8">
@@ -245,11 +236,6 @@ export function ImageCompressor() {
 
         {showUpload ? (
           <div className="flex flex-col gap-6 rounded-2xl bg-surface p-5 ring-1 ring-foreground/8 sm:p-7">
-            <span className="inline-flex w-fit items-center gap-1.5 rounded-lg bg-muted px-3 py-1.5 text-sm font-medium text-gray-text">
-              <BiImage className="h-3.5 w-3.5" aria-hidden />
-              Imagens
-            </span>
-
             <ImageUploadZone
               onFileAccepted={handleFileAccepted}
               onValidationError={handleValidationError}

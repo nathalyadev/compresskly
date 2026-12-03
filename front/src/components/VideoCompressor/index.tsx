@@ -2,12 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import {
-  FiLock,
-  FiMonitor,
-  FiShield,
-  FiZap,
-} from "react-icons/fi";
+import { FiLock, FiMonitor, FiShield, FiZap } from "react-icons/fi";
 import { GoVideo } from "react-icons/go";
 
 import { CompressionProgressPanel } from "@/components/CompressionProgressPanel";
@@ -211,9 +206,7 @@ export function VideoCompressor() {
     ? { ...selected, duration: duration ?? selected.duration }
     : null;
   const showUpload =
-    appState === "idle" ||
-    appState === "invalid" ||
-    appState === "too_large";
+    appState === "idle" || appState === "invalid" || appState === "too_large";
 
   return (
     <section className="flex-1 px-[30px] py-8">
@@ -246,11 +239,6 @@ export function VideoCompressor() {
 
         {showUpload ? (
           <div className="flex flex-col gap-6 rounded-2xl bg-surface p-5 ring-1 ring-foreground/8 sm:p-7">
-            <span className="inline-flex w-fit items-center gap-1.5 rounded-lg bg-muted px-3 py-1.5 text-sm font-medium text-gray-text">
-              <GoVideo className="h-3.5 w-3.5" aria-hidden />
-              Vídeos
-            </span>
-
             <VideoUploadZone
               onFileAccepted={handleFileAccepted}
               onValidationError={handleValidationError}
